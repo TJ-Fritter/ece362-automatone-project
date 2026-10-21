@@ -29,7 +29,7 @@ communicate with the TFT LCD display with information on the current note, such 
 - [ ] An ability to use **PWM** to
 synthesize an audio waveform to play a specific note (primary) frequency and timbre (overtones and waveforms).
 
-- [ ] An ability to use PIO to
+- [ ] An ability to use **PIO** to
 trigger and read the response from an ultrasonic sensor used to play the device.
 
 ## Related Works
