@@ -21,10 +21,10 @@
  * trigger and read the response from an ultrasonic sensor used to play the device.
  * 
  * @authors
- * Sunny Chung (PUID:)
- * TJ Fritter (PUID:037526310)
- * Ashley Rashidian (PUID:)
- * Asmi Rudra (PUID:)
+ * Sunny Chung (PUID:) @SunnyChung291
+ * TJ Fritter (PUID:037526310) @TJ-Fritter
+ * Ashley Rashidian (PUID:) @ashleyyrene
+ * Asmi Rudra (PUID:) @anaglyph2
  */
 
 #include "pico/stdlib.h"
