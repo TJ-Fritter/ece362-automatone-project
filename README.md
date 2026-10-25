@@ -8,6 +8,12 @@ This project uses an RP2350 and ultrasonic distance sensors to play a musical to
 
 [Google Drive Folder](https://drive.google.com/drive/folders/1-IKr9AgyX4GoyD8ynTm6jgpr4-kh2bs-?usp=sharing)
 
+<hr>
+
+Tentative Project Flowchart:
+
+![Flowchart](planning/Project%20Flowchart.png)
+
 ## Project Description
 
 A theremin like device for use as a musical instrument. Ultrasonic distance sensors are used to sense the user’s hands to control pitch, volume, and other features. Two PIO state machines are needed to send the trigger pulses and time the echoing signal to sense distance in real time, triggered on rapidly alternating cycles so that they don’t interfere with each other. These readings will be mapped to a frequency range.
