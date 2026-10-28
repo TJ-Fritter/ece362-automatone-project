@@ -24,7 +24,7 @@
  * Sunny Chung (PUID:) @SunnyChung291
  * TJ Fritter (PUID:037526310) @TJ-Fritter
  * Ashley Rashidian (PUID:) @ashleyyrene
- * Asmi Rudra (PUID:) @anaglyph2
+ * Asmi Rudra (PUID:037573746) @anaglyph2
  */
 
 #include "pico/stdlib.h"
