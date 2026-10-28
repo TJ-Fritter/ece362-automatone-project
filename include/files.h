@@ -2,7 +2,7 @@
  * Saves and loads songs
  * 
  *
- * @author Sunny Chung PUID: 00345 90482 (Github:) @SunnyChung291
+ * @author Sunny Chung PUID: 00345 90482 Github: @SunnyChung291
  */
 
 #ifndef FILES_H

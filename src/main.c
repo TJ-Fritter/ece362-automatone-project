@@ -21,7 +21,7 @@
  * trigger and read the response from an ultrasonic sensor used to play the device.
  * 
  * @authors
- * Sunny Chung (PUID:) @SunnyChung291
+ * Sunny Chung (PUID:0034590482) @SunnyChung291
  * TJ Fritter (PUID:037526310) @TJ-Fritter
  * Ashley Rashidian (PUID:) @ashleyyrene
  * Asmi Rudra (PUID:037573746) @anaglyph2
