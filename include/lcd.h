@@ -17,7 +17,7 @@ void lcd_clear(void);
 
 void lcd_display_text(uint16_t x, uint16_t y, const char *string);
 void lcd_display_menu(const char *const *options, size_t count, size_t selected_index);
-void lcd_display_main_screen(void);     // ??
+void lcd_display_main_screen(void);     
 void lcd_display_note(const char *note);
 void lcd_display_frequency(float frequency_hz);
 void lcd_display_volume(uint8_t percent);
