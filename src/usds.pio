@@ -1,0 +1,21 @@
+.program usds
+    pull block             ; wait for start value from CPU
+    out y, 32              ; keep it in Y
+    wait 0 pin 0           ; previous echo must be over
+    set pins, 1 [23]       ; TRIG high, 12 us
+    set pins, 0
+    mov x, y
+wait_rise:
+    jmp pin, rose
+    jmp x--, wait_rise
+    jmp done               ; no echo: X = 0xFFFFFFFF
+rose:
+    mov x, y
+loop:
+    jmp pin, still_high
+    jmp done               ; echo ended: X = start - elapsed_us
+still_high:
+    jmp x--, loop          ; echo too long: X = 0xFFFFFFFF
+done:
+    in x, 32
+    push
