@@ -49,8 +49,8 @@
 #define SDC_SCK_PIN 10
 #define SDC_TX_PIN 11
 #define SPEAKER_PIN 32//12
-#define USDS_TRIGL_PIN 34//13
-#define USDS_ECHOL_PIN 35//14
+#define USDS_TRIGL_PIN 13
+#define USDS_ECHOL_PIN 14
 #define USDS_TRIGR_PIN 15
 #define USDS_ECHOR_PIN 16
 
