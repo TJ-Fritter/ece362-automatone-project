@@ -1,3 +1,4 @@
+//edited from course file at do{enable...} part
 
 #include "pico/stdlib.h"
 #include "hardware/spi.h"
@@ -165,11 +166,24 @@ DSTATUS disk_initialize (
     value = sdcard_r3();
     disable_sdcard();
 
+    /*
     do {
         enable_sdcard();
         value = sdcard_cmd(55, 0x40000000, 0x01); // Start initialization
         value = sdcard_cmd(41, 0x40000000, 0x01); // Start initialization
         disable_sdcard();
+    } while(value != 0); */
+
+    //edited part
+    uint32_t acmd41_start = time_us_32();
+    do {
+        enable_sdcard();
+        value = sdcard_cmd(55, 0x40000000, 0x01); // Start initialization
+        value = sdcard_cmd(41, 0x40000000, 0x01); // Start initialization
+        disable_sdcard();
+        // Give up after 1 s (the SD spec allows up to 1 s) instead of hanging forever.
+        if (value != 0 && time_us_32() - acmd41_start > 1000000u)
+            return STA_NOINIT;
     } while(value != 0);
 
     enable_sdcard();
