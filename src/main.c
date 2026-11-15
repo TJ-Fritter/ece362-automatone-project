@@ -23,106 +23,174 @@
  * @authors
  * Sunny Chung      (PUID:0034590482) @SunnyChung291
  * TJ Fritter       (PUID:037526310)  @TJ-Fritter
- * Ashley Rashidian (PUID:)  @ashleyyrene DONT EDIT THIS, ASHLEY  WE CAN ADD IT NEXT MEETING, GIT IS A NIGHTMARE
+ * Ashley Rashidian (PUID:038094146)  @ashleyyrene
  * Asmi Rudra       (PUID:037573746)  @anaglyph2
  */
 
 #include <stdio.h>
-#include <math.h>
+#include <string.h>
+// #include <math.h>
 #include "pico/stdlib.h"
+#include "main.h"
+#include "settings.h"
 #include "audio.h"
 #include "files.h"
 #include "lcd.h"
 #include "usds.h"
 
-#define QFN80
-
-#define PB_MODE_PIN 21
-#define PB_QUICK_PIN 26
-#define LCD_nRESET_PIN 3
-#define LCD_DC_PIN 4
-#define LCD_CSn_PIN 5
-#define LCD_SCK_PIN 6
-#define LCD_TX_PIN 7
-#define SDC_RX_PIN 8
-#define SDC_CSn_PIN 9
-#define SDC_SCK_PIN 10
-#define SDC_TX_PIN 11
-#define SPEAKER_PIN 32//12
-#define USDS_TRIGL_PIN 34//13
-#define USDS_ECHOL_PIN 35//14
-#define USDS_TRIGR_PIN 15
-#define USDS_ECHOR_PIN 16
-
-#if defined(QFN60)
-#define POT_OCT_PIN 27
-#define POT_RANGE_PIN 28
-#elif defined(QFN80)
-#define POT_OCT_PIN 41
-#define POT_RANGE_PIN 42
-#endif
-
-#define MINF 261.63 // C4
-#define MAXF 1046.5 // C6
-#define MIND 10 // cm
-#define MAXD 90 // cm
+/* ==================== \/ QUICK ACTIONS \/ ==================== */
 
 
-void instrument_main() {}
+static void quick_action_none() {}
+
+static void quick_action_toggle_autotune() {}
+static void quick_action_start_recording() {}
+static void quick_action_stop_recording() {}
+static void quick_action_cycle_waveform() {}
 
 
-void settings_main() {}
+/* ==================== /\ QUICK ACTIONS /\ ==================== */
+
+/* ==================== \/ INSTRUMENT MODE \/ ==================== */
+
+
+void instrument_main() {
+    /*
+    
+    TODO:
+    Song recording
+
+    */
+    bool running = true;
+    float norm_dist_l, norm_dist_r;
+    float freq;
+
+    audio_start();
+
+    // Draw
+
+    while(running) {
+
+        norm_dist_l = usds_get_normalized(USDS_LEFT);
+        norm_dist_r = usds_get_normalized(USDS_RIGHT);
+
+        if(usds_hand_detected(USDS_RIGHT)) {
+
+            freq = norm_dist_r * (MAX_FREQ - MIN_FREQ) + MIN_FREQ;
+            audio_set_tone(freq);
+
+            if(usds_hand_detected(USDS_LEFT)) audio_set_volume(norm_dist_l);
+
+            audio_play();
+
+            // Draw note
+        }
+        else {
+            audio_pause();
+
+            // Draw
+        }
+
+        if(g_mode != MODE_INSTRUMENT) running = false;
+    }
+
+    audio_stop();
+}
+
+
+/* ==================== /\ INSTRUMENT MODE /\ ==================== */
+
+/* ==================== \/ SETTINGS MODE \/ ==================== */
+
+void settings_main() {
+    bool running = true;
+    bool selected = false;
+
+    g_settings.menu = &main_menu;
+
+    while(running) {
+
+        if(g_settings.menu->list_len > 0 && usds_hand_detected(USDS_RIGHT)) {
+
+            g_settings.hover_i =
+                usds_get_normalized(USDS_RIGHT) * g_settings.menu->list_len;
+            if(g_settings.hover_i == g_settings.menu->list_len)
+                g_settings.hover_i--;
+        }
+
+        if(
+            usds_hand_detected(USDS_LEFT) &&
+            usds_get_normalized(USDS_LEFT) <= USDS_NORM_SELECT_THRESH
+        ) {
+            if(!selected) {
+                selected = true;
+                g_settings.menu->items[g_settings.hover_i]->action();
+            }
+        }
+        else selected = false;
+
+        if(g_mode != MODE_SETTINGS) running = false;
+    }
+}
+
+
+/* ==================== /\ SETTINGS MODE /\ ==================== */
+
+
+void pb_mode_pin_callback(uint gpio, uint32_t events) {
+
+    if(gpio == PB_MODE_PIN) {
+
+        switch(g_mode) {
+            case MODE_INSTRUMENT: g_mode = MODE_SETTINGS; break;
+            case MODE_SETTINGS: g_mode = MODE_INSTRUMENT; break;
+        }
+    }
+
+    else if(gpio == PB_QUICK_PIN) g_settings.quick_action();
+}
+
+void init_pbs() {
+
+    gpio_init(PB_MODE_PIN);
+    gpio_init(PB_QUICK_PIN);
+    gpio_set_irq_enabled_with_callback(PB_MODE_PIN, GPIO_IRQ_EDGE_RISE, true, pb_mode_pin_callback);
+    gpio_set_irq_enabled_with_callback(PB_QUICK_PIN, GPIO_IRQ_EDGE_RISE, true, pb_mode_pin_callback);
+}
+
+
+void main_init() {
+
+    g_settings.quick_action = quick_action_none;
+    g_settings.autotune = DEFAULT_AUTOTUNE_STATE;
+    g_settings.recording = false;
+    g_settings.accompaniment_name = NULL;
+    g_settings.recording_names = NULL;
+    g_settings.num_recording_names = 0;
+
+    settings_init();
+}
 
 
 int main() {
     stdio_init_all();
 
+    main_init();
+    init_pbs();
     audio_init(SPEAKER_PIN);
-    // files_init();
-    // lcd_init();
-    // usds_init(USDS_TRIGL_PIN, USDS_ECHOL_PIN, USDS_TRIGR_PIN, USDS_ECHOR_PIN);
+    files_init();
+    init_lcd_pins();
+    usds_init(USDS_TRIGL_PIN, USDS_ECHOL_PIN, USDS_TRIGR_PIN, USDS_ECHOR_PIN);
 
-    audio_set_wave(AUDIO_SINE);
+    usds_start();
 
-    gpio_init(USDS_TRIGL_PIN);
-    gpio_init(USDS_ECHOL_PIN);
-    gpio_set_dir(USDS_TRIGL_PIN, GPIO_OUT);
-    gpio_put(USDS_TRIGL_PIN, 0);
-
-    float r = log2f(MAXF) - log2f(MINF);
-    float b = log2f(MINF);
-    float d, n, f;
-    int echo0, echo1;
-    audio_play();
     while(true) {
-        
-        gpio_put(USDS_TRIGL_PIN, 1);
-        sleep_us(10);
-        gpio_put(USDS_TRIGL_PIN, 0);
 
-        while(!gpio_get(USDS_ECHOL_PIN));
-        echo0 = timer0_hw->timerawl;
-
-        while(gpio_get(USDS_ECHOL_PIN));
-        echo1 = timer0_hw->timerawl;
-
-        d = (echo1 - echo0) / 54.f;
-        printf("\nDistance: %7.2f\n", d);
-
-        if(d >= MIND && d <= MAXD) {
-            n = (d - MIND) / (MAXD - MIND) * r + b;
-            f = exp2f(n);
-            printf("Tone:     %7.2f\n", f);
-            audio_set_tone(f);
+        switch(g_mode) {
+            case MODE_INSTRUMENT: instrument_main(); break;
+            case MODE_SETTINGS: settings_main(); break;
         }
-
-        else {
-            printf("Tone:     %7.2f\n", 0.f);
-            audio_set_tone(0);
-        }
-
-        sleep_ms(60);
     }
 
-    while(true);
+    while(true); // Just in case
 }

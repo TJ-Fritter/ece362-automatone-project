@@ -195,54 +195,76 @@ void audio_set_song(audio_song_t *song) {
 
 /* ========================= SONGS ========================= */
 
-void audio_record_start() {
+// void audio_record_start() {
 
-    if(_audio_gs.rec) audio_free_song(_audio_gs.rec);
+//     if(_audio_gs.rec) audio_free_song(_audio_gs.rec);
 
-    _audio_gs.rec_i = 0;
+//     _audio_gs.rec_i = 0;
 
-    _audio_gs.rec = malloc(sizeof(audio_song_t));
-    if(!_audio_gs.rec) {
-        printf("Error: Out of memory (audio.c:audio_record_start)\n");
-        return;
+//     _audio_gs.rec = malloc(sizeof(audio_song_t));
+//     if(!_audio_gs.rec) {
+//         printf("Error: Out of memory (audio.c:audio_record_start)\n");
+//         return;
+//     }
+
+//     _audio_gs.rec->len = 1024;
+//     _audio_gs.rec->table = malloc(_audio_gs.rec->len*sizeof(uint16_t));
+//     if(!_audio_gs.rec->table) {
+//         printf("Error: Out of memory (audio.c:audio_record_start)\n");
+//         free(_audio_gs.rec);
+//         _audio_gs.rec = NULL;
+//         return;
+//     }
+// }
+
+
+// audio_song_t *audio_record_stop() {
+
+//     audio_song_t *song = _audio_gs.rec;
+
+//     _audio_gs.rec = NULL;
+
+//     uint16_t *smaller_table = realloc(
+//         song->table,
+//         _audio_gs.rec_i*sizeof(uint16_t)
+//     );
+//     if(smaller_table) {
+//         song->table = smaller_table;
+//         song->len = _audio_gs.rec_i;
+//     }
+//     else {
+//         printf("Error: Realloc shrink failed\n");
+//         for(size_t i = _audio_gs.rec_i; i < song->len; i++)
+//             song->table[i] = 0x7fff;
+//     }
+
+//     return song;
+// }
+
+
+bool audio_song_append(float tone, float vol) {
+    static audio_song_t *prev_song = NULL;
+    static size_t i = 0;
+
+    if(!song) return false;
+
+    if(song != prev_song) i = 0;
+
+    struct _audio_song_table_item *new_table;
+    if(i >= song->len) {
+        new_table = realloc(song->table, 2*song->len*sizeof(struct _audio_song_table_item));
+        if(!new_table) return false;
+        song->table = new_table;
+        song->len *= 2;
     }
 
-    _audio_gs.rec->len = 1024;
-    _audio_gs.rec->table = malloc(_audio_gs.rec->len*sizeof(uint16_t));
-    if(!_audio_gs.rec->table) {
-        printf("Error: Out of memory (audio.c:audio_record_start)\n");
-        free(_audio_gs.rec);
-        _audio_gs.rec = NULL;
-        return;
-    }
+    prev_song = *song;
+
+    return false;
 }
 
 
-audio_song_t *audio_record_stop() {
-
-    audio_song_t *song = _audio_gs.rec;
-
-    _audio_gs.rec = NULL;
-
-    uint16_t *smaller_table = realloc(
-        song->table,
-        _audio_gs.rec_i*sizeof(uint16_t)
-    );
-    if(smaller_table) {
-        song->table = smaller_table;
-        song->len = _audio_gs.rec_i;
-    }
-    else {
-        printf("Error: Realloc shrink failed\n");
-        for(size_t i = _audio_gs.rec_i; i < song->len; i++)
-            song->table[i] = 0x7fff;
-    }
-
-    return song;
-}
-
-
-char* audio_save_song(const audio_song_t *song) {
+char* audio_save_song(const audio_song_t *song) { //FIXME
 
     size_t songstr_len = song->len*sizeof(uint16_t) + 1;
 
@@ -261,7 +283,7 @@ char* audio_save_song(const audio_song_t *song) {
 }
 
 
-audio_song_t* audio_load_song(const char *songstr) {
+audio_song_t* audio_load_song(const char *songstr) { //FIXME
 
     audio_song_t *song = malloc(sizeof(audio_song_t));
     if(!song) {

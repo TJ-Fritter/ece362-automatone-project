@@ -16,21 +16,29 @@ typedef enum {
 // Must be free'd with audio_free_song
 typedef struct {
     size_t len;
-    uint16_t *table;
+    struct _audio_song_table_item {
+        float tone;
+        float vol;
+    } *table;
 } audio_song_t;
 
 void audio_free_song(audio_song_t *song);
 
 void audio_init(uint audio_pin); // Maybe hardcode pin?
 
-void audio_play();
+void audio_start();
 void audio_stop();
+
+void audio_play();
+void audio_pause();
 
 void audio_set_wave(audio_base_wave wf);
 void audio_set_tone(float freq);
+void audio_set_volume(float volume); // volume in [0, 1]
 void audio_set_song(audio_song_t *song);
 
 void audio_record_start();
+bool audio_song_append(audio_song_t *song, float tone, float vol);
 audio_song_t* audio_record_stop();
 // Layer songs?
 char* audio_save_song(const audio_song_t *song);
