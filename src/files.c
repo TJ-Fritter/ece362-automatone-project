@@ -164,3 +164,53 @@ const char *files_status_str(files_status_t status) {
     }
 }
 
+
+// ---- Demo / self-test (used by main.c for the demonstration) ----
+// The test files use the .TST extension on purpose, so they never show up in the
+// song menu (only .SNG files are listed).
+void files_demo(void) {
+    static uint8_t buf[FILES_SONG_MAX_BYTES];
+    printf("\n--- SD card demo ---\n");
+
+    files_status_t st = files_init();
+    printf("1. mount:          %s\n", files_status_str(st));
+    if (st != FILES_OK) return;
+
+    // 2. Songs already on the card (from an earlier run, or copied from a computer).
+    files_entry_t list[FILES_MAX_LISTED];
+    size_t count = 0;
+    st = files_list_songs(list, FILES_MAX_LISTED, &count);
+    printf("2. songs on card:  %s, %u found\n", files_status_str(st), (unsigned)count);
+    for (size_t i = 0; i < count; i++) {
+        size_t n = 0;
+        st = files_read_song_bytes(list[i].name, buf, sizeof buf, &n);
+        if (st != FILES_OK) {
+            printf("   %-12s %s\n", list[i].name, files_status_str(st));
+            continue;
+        }
+        printf("   %-12s %u bytes: \"", list[i].name, (unsigned)n);
+        for (size_t k = 0; k < n && k < 24; k++)
+            putchar((buf[k] >= 32 && buf[k] < 127) ? buf[k] : '.');
+        printf("%s\"\n", n > 24 ? "..." : "");
+    }
+
+    // 3. Boot counter: proves data survives a reset or a power cycle.
+    char text[24];
+    unsigned boots = 0;
+    if (files_read_song("BOOTS.TST", text, sizeof text) == FILES_OK)
+        sscanf(text, "boot %u", &boots);
+    boots++;
+    snprintf(text, sizeof text, "boot %u", boots);
+    st = files_write_song("BOOTS.TST", text);
+    printf("3. boot counter:   wrote \"%s\": %s\n", text, files_status_str(st));
+
+    // 4. Binary round trip, with zero bytes in the data on purpose.
+    static const uint8_t bin[] = {0x01, 0x00, 0xFF, 0x7F, 0x00, 0x80};
+    uint8_t back[sizeof bin];
+    size_t n = 0;
+    st = files_write_song_bytes("BINARY.TST", bin, sizeof bin);
+    if (st == FILES_OK) st = files_read_song_bytes("BINARY.TST", back, sizeof back, &n);
+    printf("4. binary file:    %s, %u bytes, %s\n", files_status_str(st), (unsigned)n,
+           (st == FILES_OK && n == sizeof bin && memcmp(back, bin, n) == 0) ? "MATCH" : "MISMATCH");
+    printf("--- end of SD demo ---\n");
+}

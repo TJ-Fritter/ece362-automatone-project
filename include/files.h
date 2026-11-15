@@ -55,4 +55,7 @@ files_status_t files_read_song_bytes(const char *name, void *buf, size_t buf_len
 
 const char *files_status_str(files_status_t status);   // for debug prints
 
+// Boot-time demo: mount, list songs, boot counter, binary round trip (prints to serial).
+void files_demo(void);
+
 #endif

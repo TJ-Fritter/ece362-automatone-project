@@ -79,6 +79,10 @@ int main() {
 
     audio_init(SPEAKER_PIN);
     // files_init();
+
+    //sleep_ms(3000);   // TEMP for the SD demo: time to open the serial monitor
+    //files_demo();     // TEMP: replace with files_init(); after the demo
+    
     // lcd_init();
     // usds_init(USDS_TRIGL_PIN, USDS_ECHOL_PIN, USDS_TRIGR_PIN, USDS_ECHOR_PIN);
 
