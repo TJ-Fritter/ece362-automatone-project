@@ -11,15 +11,15 @@
 #include <stdint.h>
 #include "pico/types.h"
 
-#define USDS_MIN_MM 50
-#define USDS_MAX_MM 500
+#define USDS_MIN_MM 100
+#define USDS_MAX_MM 800
 
 typedef enum {
     USDS_LEFT, USDS_RIGHT
 } usds_sensor;
 
-void usds_init(uint left_trig, uint left_echo, uint right_trig, uint right_echo); // hardcode pins?
-void usds_start(); // alternates pinging left and right sensors
+void usds_init(uint left_trig, uint left_echo, uint right_trig, uint right_echo); // pins are GPIO 0-31
+void usds_start(); // pings left and right sensors
 void usds_stop();
 
 bool usds_hand_detected(usds_sensor s);

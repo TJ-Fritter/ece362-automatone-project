@@ -48,6 +48,14 @@ files_status_t files_write_song(const char *name, const char *song_text);
 // Read /songs/<name> into buf (NUL-terminated), ready for audio_load_song().
 files_status_t files_read_song(const char *name, char *buf, size_t buf_len);
 
+// Binary-safe versions (no NUL-termination assumed). Use these for raw song data.
+files_status_t files_write_song_bytes(const char *name, const void *data, size_t len);
+files_status_t files_read_song_bytes(const char *name, void *buf, size_t buf_len,
+                                     size_t *len_out);
+
 const char *files_status_str(files_status_t status);   // for debug prints
+
+// Boot-time demo: mount, list songs, boot counter, binary round trip (prints to serial).
+void files_demo(void);
 
 #endif
