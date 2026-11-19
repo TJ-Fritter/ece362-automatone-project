@@ -1,213 +1,50 @@
-/**
- * @brief Theremin like instrument project by the Automatone ECE362 team.
- * 
- * This project uses an RP2350 and ultrasonic distance sensors to play a musical
- * tone. This tone can have different voices. This project also integrates an
- * optional microSD card which can be used to store and recall user-generated
- * music.
- * 
- * Project Objectives:
- * 
- * An ability to use SPI to
- * communicate with the SD card reader attached to the TFT LCD display to store and recall songs.
- * 
- * An ability to use SPI to
- * communicate with the TFT LCD display with information on the current note, such as note name, frequency, current volume, and/or the visual shape of the waveform.
- * 
- * An ability to use PWM to
- * synthesize an audio waveform to play a specific note (primary) frequency and timbre (overtones and waveforms).
- * 
- * An ability to use PIO to
- * trigger and read the response from an ultrasonic sensor used to play the device.
- * 
- * @authors
- * Sunny Chung      (PUID:0034590482) @SunnyChung291
- * TJ Fritter       (PUID: 037526310) @TJ-Fritter
- * Ashley Rashidian (PUID: 038094146) @ashleyyrene
- * Asmi Rudra       (PUID: 037573746) @anaglyph2
- */
 
 #include <stdio.h>
-#include <string.h>
-// #include <math.h>
+#include "pico/stdio.h"
 #include "pico/stdlib.h"
-#include "main.h"
-#include "settings.h"
 #include "audio.h"
 #include "files.h"
 #include "lcd.h"
 #include "usds.h"
 
-DeviceMode g_mode = MODE_INSTRUMENT;
-
-/* ==================== \/ QUICK ACTIONS \/ ==================== */
-
-
-static void quick_action_none() {}
-
-static void quick_action_toggle_autotune() {}
-static void quick_action_start_recording() {}
-static void quick_action_stop_recording() {}
-static void quick_action_cycle_waveform() {}
-
-
-/* ==================== /\ QUICK ACTIONS /\ ==================== */
-
-/* ==================== \/ INSTRUMENT MODE \/ ==================== */
-
-
-void instrument_main() {
-    /*
-    
-    TODO:
-    Song recording
-
-    */
-    bool running = true;
-    float norm_dist_l, norm_dist_r;
-    float freq;
-
-    // audio_start();
-
-    // Draw
-    lcd_display_main_screen();
-
-    while(running) {
-
-        norm_dist_l = usds_get_normalized(USDS_LEFT);
-        norm_dist_r = usds_get_normalized(USDS_RIGHT);
-
-        if(usds_hand_detected(USDS_RIGHT)) {
-
-            freq = norm_dist_r * (MAX_FREQ - MIN_FREQ) + MIN_FREQ;
-            audio_set_tone(freq);
-            lcd_display_frequency(freq);
-
-            if(usds_hand_detected(USDS_LEFT)) {
-                // audio_set_volume(norm_dist_l);
-                lcd_set_level(norm_dist_l*100);
-            }
-
-            audio_play();
-
-            // Draw note
-        }
-        else {
-            // audio_pause();
-
-            // Draw
-        }
-
-        lcd_display_main_screen();
-
-        if(g_mode != MODE_INSTRUMENT) running = false;
-    }
-
-    audio_stop();
-}
-
-
-/* ==================== /\ INSTRUMENT MODE /\ ==================== */
-
-/* ==================== \/ SETTINGS MODE \/ ==================== */
-
-void settings_main() {
-    bool running = true;
-    bool selected = false;
-
-    g_settings.menu = &main_menu;
-
-    lcd_display_menu();
-
-    while(running) {
-
-        if(g_settings.menu->list_len > 0 && usds_hand_detected(USDS_RIGHT)) {
-
-            g_settings.hover_i =
-                usds_get_normalized(USDS_RIGHT) * g_settings.menu->list_len;
-            if(g_settings.hover_i == g_settings.menu->list_len)
-                g_settings.hover_i--;
-        }
-
-        if(
-            usds_hand_detected(USDS_LEFT) &&
-            usds_get_normalized(USDS_LEFT) <= USDS_NORM_SELECT_THRESH
-        ) {
-            if(!selected) {
-                selected = true;
-                g_settings.menu->items[g_settings.hover_i]->action();
-            }
-        }
-        else selected = false;
-
-        if(g_mode != MODE_SETTINGS) running = false;
-    }
-}
-
-
-/* ==================== /\ SETTINGS MODE /\ ==================== */
-
-
-void pb_mode_pin_callback(uint gpio, uint32_t events) {
-
-    if(gpio == PB_MODE_PIN) {
-
-        switch(g_mode) {
-            case MODE_INSTRUMENT: g_mode = MODE_SETTINGS; break;
-            case MODE_SETTINGS: g_mode = MODE_INSTRUMENT; break;
-        }
-    }
-
-    else if(gpio == PB_QUICK_PIN) g_settings.quick_action();
-}
-
-void init_pbs() {
-
-    gpio_init(PB_MODE_PIN);
-    gpio_init(PB_QUICK_PIN);
-    gpio_set_irq_enabled_with_callback(PB_MODE_PIN, GPIO_IRQ_EDGE_RISE, true, pb_mode_pin_callback);
-    gpio_set_irq_enabled_with_callback(PB_QUICK_PIN, GPIO_IRQ_EDGE_RISE, true, pb_mode_pin_callback);
-}
-
-
-void main_init() {
-
-    g_settings.quick_action = quick_action_none;
-    g_settings.autotune = DEFAULT_AUTOTUNE_STATE;
-    g_settings.recording = false;
-    g_settings.accompaniment_name = NULL;
-    g_settings.recording_names = NULL;
-    g_settings.num_recording_names = 0;
-
-    settings_init();
-}
+#define MIN_FREQ 261.63f
+#define MAX_FREQ 1046.5f
 
 
 int main() {
     stdio_init_all();
 
-    main_init();
-    init_pbs();
-    audio_init(SPEAKER_PIN);
-    files_init();
-    lcd_init(&((lcd_pins_t) {
-        .cs = LCD_CSn_PIN,
-        .dc = LCD_DC_PIN,
-        .reset = LCD_nRESET_PIN,
-        .sck = LCD_SCK_PIN,
-        .tx = LCD_TX_PIN
-    }));
-    usds_init(USDS_TRIGL_PIN, USDS_ECHOL_PIN, USDS_TRIGR_PIN, USDS_ECHOR_PIN);
+    lcd_pins_t lcd_pins = {
+        .reset = 3,
+        .dc = 4,
+        .cs = 5,
+        .sck = 6,
+        .tx = 7
+    };
+
+    usds_init(13, 14, 15, 16);
+    audio_init(12);
+    lcd_init(&lcd_pins);
+
+    audio_set_wave(AUDIO_SINE);
+    audio_set_tone(440);
+    // audio_set_volume(1);
+
+    files_demo();
 
     usds_start();
+    audio_play();
+
+    lcd_display_main_screen();
 
     while(true) {
 
-        switch(g_mode) {
-            case MODE_INSTRUMENT: instrument_main(); break;
-            case MODE_SETTINGS: settings_main(); break;
-        }
-    }
+        if(usds_hand_detected(USDS_LEFT)) printf("Left: %d\n", usds_get_mm(USDS_LEFT));
+        if(usds_hand_detected(USDS_RIGHT)) printf("Right: %d\n", usds_get_mm(USDS_RIGHT));
 
-    while(true); // Just in case
+        audio_set_tone((MAX_FREQ - MIN_FREQ) * usds_get_normalized(USDS_RIGHT) + MIN_FREQ);
+
+        printf("Hello, World!\n");
+        sleep_ms(30);
+    }
 }
