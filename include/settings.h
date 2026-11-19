@@ -72,132 +72,35 @@ void use_recording_as_accompaniment_action();
 void delete_recording_action();
 void back_to_recordings_menu_action();
 
-SettingsMenu main_menu = {
-    .title = "Settings"
-};
-
-SettingsItem stop_recording_item = {
-    .text = "Stop Recording",
-    .action = stop_recording_action
-};
-
-SettingsItem stop_accompaniment_item = {
-    .text = "Stop Accompaniment",
-    .action = stop_accompaniment_action
-};
-
-SettingsItem restart_accompaniment_item = {
-    .text = "Restart Accompaniment",
-    .action = restart_accompaniment_action
-};
-
-const char *toggle_autotune_enable_text = "Enable Autotune";
-const char *toggle_autotune_disable_text = "Disable Autotune";
+SettingsMenu main_menu;
+SettingsItem stop_recording_item;
+SettingsItem stop_accompaniment_item;
+SettingsItem restart_accompaniment_item;
+const char *toggle_autotune_enable_text;
+const char *toggle_autotune_disable_text;
 SettingsItem toggle_autotune_item;
-
-SettingsItem select_waveform_item = {
-    .text = "Select Waveform",
-    .action = select_waveform_action
-};
-
-SettingsItem start_recording_item = {
-    .text = "Start Recording",
-    .action = start_recording_action
-};
-
-SettingsItem select_quick_action_item = {
-    .text = "Select Quick-Action",
-    .action = select_quick_action_action
-};
-
-SettingsItem recordings_item = {
-    .text = "Recordings",
-    .action = recordings_menu_action
-};
-
-SettingsItem back_to_main_menu_item = {
-    .text = "Back",
-    .action = back_to_main_menu_action
-};
-
-SettingsMenu waveform_menu = {
-    .title = "Select Waveform"
-};
-
-SettingsItem select_waveform_sine_item = {
-    .text = "Sine",
-    .action = select_waveform_sine_action
-};
-
-SettingsItem select_waveform_square_item = {
-    .text = "Square",
-    .action = select_waveform_square_action
-};
-
-SettingsItem select_waveform_triangle_item = {
-    .text = "Triangle",
-    .action = select_waveform_triangle_action
-};
-
-SettingsItem select_waveform_sawtooth_item = {
-    .text = "Sawtooth",
-    .action = select_waveform_sawtooth_action
-};
-
-SettingsMenu quick_action_menu = {
-    .title = "Select Quick-Action"
-};
-
-SettingsItem select_quick_action_none_item = {
-    .text = "None",
-    .action = select_quick_action_none_action
-};
-
-SettingsItem select_quick_action_toggle_autotune_item = {
-    .text = "Toggle Autotune",
-    .action = select_quick_action_toggle_autotune_action
-};
-
-SettingsItem select_quick_action_toggle_recording_item = {
-    .text = "Start/Stop Recording",
-    .action = select_quick_action_toggle_recording_action
-};
-
-SettingsItem select_quick_action_cycle_waveform_item = {
-    .text = "Cycle Waveform",
-    .action = select_quick_action_cycle_waveform_action
-};
-
-SettingsItem select_quick_action_toggle_accompaniment_item = {
-    .text = "Play/Pause Accompaniment",
-    .action = select_quick_action_toggle_accompaniment_action
-};
-
-SettingsMenu recordings_menu = {
-    .title = "Recordings"
-};
-
+SettingsItem select_waveform_item;
+SettingsItem start_recording_item;
+SettingsItem select_quick_action_item;
+SettingsItem recordings_item;
+SettingsItem back_to_main_menu_item;
+SettingsMenu waveform_menu;
+SettingsItem select_waveform_sine_item;
+SettingsItem select_waveform_square_item;
+SettingsItem select_waveform_triangle_item;
+SettingsItem select_waveform_sawtooth_item;
+SettingsMenu quick_action_menu;
+SettingsItem select_quick_action_none_item;
+SettingsItem select_quick_action_toggle_autotune_item;
+SettingsItem select_quick_action_toggle_recording_item;
+SettingsItem select_quick_action_cycle_waveform_item;
+SettingsItem select_quick_action_toggle_accompaniment_item;
+SettingsMenu recordings_menu;
 SettingsMenu recording_menu;
-
-SettingsItem play_recording_item = {
-    .text = "Play",
-    .action = play_recording_action
-};
-
-SettingsItem use_recording_as_accompaniment_item = {
-    .text = "Use as Accompaniment",
-    .action = use_recording_as_accompaniment_action
-};
-
-SettingsItem delete_recording_item = {
-    .text = "Delete",
-    .action = delete_recording_action
-};
-
-SettingsItem back_to_recordings_menu_item = {
-    .text = "Back",
-    .action = back_to_recordings_menu_action
-};
+SettingsItem play_recording_item;
+SettingsItem use_recording_as_accompaniment_item;
+SettingsItem delete_recording_item;
+SettingsItem back_to_recordings_menu_item;
 
 void populate_main_menu();
 void populate_recordings_menu();

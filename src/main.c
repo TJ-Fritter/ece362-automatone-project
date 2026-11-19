@@ -22,9 +22,9 @@
  * 
  * @authors
  * Sunny Chung      (PUID:0034590482) @SunnyChung291
- * TJ Fritter       (PUID:037526310)  @TJ-Fritter
- * Ashley Rashidian (PUID:038094146)  @ashleyyrene
- * Asmi Rudra       (PUID:037573746)  @anaglyph2
+ * TJ Fritter       (PUID: 037526310) @TJ-Fritter
+ * Ashley Rashidian (PUID: 038094146) @ashleyyrene
+ * Asmi Rudra       (PUID: 037573746) @anaglyph2
  */
 
 #include <stdio.h>
@@ -37,6 +37,8 @@
 #include "files.h"
 #include "lcd.h"
 #include "usds.h"
+
+DeviceMode g_mode = MODE_INSTRUMENT;
 
 /* ==================== \/ QUICK ACTIONS \/ ==================== */
 
@@ -65,9 +67,10 @@ void instrument_main() {
     float norm_dist_l, norm_dist_r;
     float freq;
 
-    audio_start();
+    // audio_start();
 
     // Draw
+    lcd_display_main_screen();
 
     while(running) {
 
@@ -78,18 +81,24 @@ void instrument_main() {
 
             freq = norm_dist_r * (MAX_FREQ - MIN_FREQ) + MIN_FREQ;
             audio_set_tone(freq);
+            lcd_display_frequency(freq);
 
-            if(usds_hand_detected(USDS_LEFT)) audio_set_volume(norm_dist_l);
+            if(usds_hand_detected(USDS_LEFT)) {
+                // audio_set_volume(norm_dist_l);
+                lcd_set_level(norm_dist_l*100);
+            }
 
             audio_play();
 
             // Draw note
         }
         else {
-            audio_pause();
+            // audio_pause();
 
             // Draw
         }
+
+        lcd_display_main_screen();
 
         if(g_mode != MODE_INSTRUMENT) running = false;
     }
@@ -107,6 +116,8 @@ void settings_main() {
     bool selected = false;
 
     g_settings.menu = &main_menu;
+
+    lcd_display_menu();
 
     while(running) {
 
@@ -179,7 +190,13 @@ int main() {
     init_pbs();
     audio_init(SPEAKER_PIN);
     files_init();
-    init_lcd_pins();
+    lcd_init(&((lcd_pins_t) {
+        .cs = LCD_CSn_PIN,
+        .dc = LCD_DC_PIN,
+        .reset = LCD_nRESET_PIN,
+        .sck = LCD_SCK_PIN,
+        .tx = LCD_TX_PIN
+    }));
     usds_init(USDS_TRIGL_PIN, USDS_ECHOL_PIN, USDS_TRIGR_PIN, USDS_ECHOR_PIN);
 
     usds_start();

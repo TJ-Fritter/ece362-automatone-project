@@ -37,7 +37,7 @@
 #define DEFAULT_AUTOTUNE_STATE true
 
 typedef enum { MODE_INSTRUMENT, MODE_SETTINGS } DeviceMode;
-DeviceMode g_mode = MODE_INSTRUMENT;
+DeviceMode g_mode;
 
 typedef struct {
     char *text;
