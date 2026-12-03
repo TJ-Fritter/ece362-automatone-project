@@ -1,8 +1,9 @@
 
+#include <string.h>
 #include "pico/stdlib.h"
 #include "settings.h"
 #include "files.h"
-#include "lcd.h"
+// #include "lcd.h"
 
 
 void stop_recording_action() {
@@ -12,7 +13,7 @@ void stop_recording_action() {
 }
 
 void stop_accompaniment_action() {
-    audio_set_song(NULL);
+    // audio_set_song(NULL);
     
 }
 void restart_accompaniment_action() {}

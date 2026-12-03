@@ -16,7 +16,7 @@
 #define FILES_SONG_EXT        ".sng"
 #define FILES_NAME_MAX        13        // 8.3 name + NUL, e.g. "TWINKLE.SNG"
 #define FILES_MAX_LISTED      32        // songs the GUI menu can show
-#define FILES_SONG_MAX_BYTES  8192      // largest song string read or written
+#define FILES_SONG_MAX_BYTES  144000      // largest song string read or written
 
 typedef enum {
     FILES_OK = 0,

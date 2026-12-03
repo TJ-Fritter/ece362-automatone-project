@@ -12,7 +12,7 @@
 #include "pico/types.h"
 
 #define USDS_MIN_MM 100
-#define USDS_MAX_MM 800
+#define USDS_MAX_MM 500
 
 typedef enum {
     USDS_LEFT, USDS_RIGHT
