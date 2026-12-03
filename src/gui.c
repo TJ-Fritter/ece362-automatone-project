@@ -95,22 +95,25 @@ static void _gui_draw_note() {
 }
 
 static void _gui_clear_tuner() {
+    // printf("DEBUG: Clear y: %u\n", _gui_gs.tuner_y);
     lcd_plot_fill_rect(4, _gui_gs.tuner_y, 200, 64, _GUI_WHITE);
 }
 static void _gui_draw_tuner() {
 
+    // printf("DEBUG: Pre  y: %u\n", _gui_gs.tuner_y);
     uint16_t y = 256;
     if(_gui_gs.recording) y -= 32;
     if(_gui_gs.song) y -= 32;
     _gui_gs.tuner_y = y;
+    // printf("DEBUG: Post y: %u\n", _gui_gs.tuner_y);
 
     int8_t cents = (_gui_gs.notef - _gui_gs.note) * 100;
 
+    lcd_plot_fill_rect(_gui_gs.tuner_text_x, y+2, _gui_gs.tuner_text_w, lcd_text_height("0"), _GUI_WHITE);
+    
     char text[4];
     sprintf(text, "%+d", cents);
     _gui_gs.tuner_text_w = lcd_text_width(text);
-
-    lcd_plot_fill_rect(_gui_gs.tuner_text_x, y+2, _gui_gs.tuner_text_w, lcd_text_height("0"), _GUI_WHITE);
     
     uint16_t x = 104 - (lcd_text_width(text)>>1);
     _gui_gs.tuner_text_x = x;
@@ -275,36 +278,41 @@ void gui_set_freq(float freq) {
 }
 
 void gui_set_vol(float vol) {
+    if(vol == _gui_gs.vol) return;
     _gui_gs.vol = vol;
     if(_gui_gs.screen == GUI_INSTRUMENT_SCREEN) _gui_draw_vol();
 }
 
 void gui_set_inactive(bool inactive) {
+    if(inactive == _gui_gs.inactive) return;
     _gui_gs.inactive = inactive;
     if(_gui_gs.screen == GUI_INSTRUMENT_SCREEN) _gui_draw_note();
 }
 
 void gui_set_wave(gui_wave wave) {
+    if(wave == _gui_gs.wave) return;
     _gui_gs.wave = wave;
     if(_gui_gs.screen == GUI_INSTRUMENT_SCREEN) _gui_draw_wave();
 }
 
 void gui_set_autotune(bool autotune) {
+    if(autotune == _gui_gs.autotune) return;
     _gui_gs.autotune = autotune;
     if(_gui_gs.screen == GUI_INSTRUMENT_SCREEN) _gui_draw_autotune();
 }
 
 void gui_set_recording(bool recording) {
+    if(recording == _gui_gs.recording) return;
     _gui_gs.recording = recording;
     if(_gui_gs.screen == GUI_INSTRUMENT_SCREEN) {
-        _gui_clear_note();
+        // _gui_clear_note();
         _gui_clear_tuner();
-        _gui_clear_vol();
+        // _gui_clear_vol();
         if(_gui_gs.song) _gui_clear_song();
+        recording ? _gui_draw_recording() : _gui_clear_recording();
         _gui_draw_note();
         _gui_draw_tuner();
         _gui_draw_vol();
-        recording ? _gui_draw_recording() : _gui_clear_recording();
         if(_gui_gs.song) _gui_draw_song();
     }
 }
@@ -326,6 +334,7 @@ void gui_set_song_prog(float prog) {
 }
 
 void gui_reset_song() {
+    if(!_gui_gs.song) return;
     _gui_gs.song = false;
     if(_gui_gs.screen == GUI_INSTRUMENT_SCREEN) {
         _gui_clear_note();

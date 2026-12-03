@@ -101,7 +101,11 @@ int main() {
 
     // gui_test();
 
+    gui_set_autotune(false);
     gui_set_screen(GUI_INSTRUMENT_SCREEN);
+
+    gui_set_freq(450);
+    gui_set_freq(440);
 
     audio_set_wave(AUDIO_SINE);
     audio_start();
@@ -125,7 +129,7 @@ int main() {
         }
 
         if(usds_hand_detected(USDS_RIGHT)) {
-            freq = exp2f((int) (usds_get_normalized(USDS_RIGHT) * (NOTE_MAX - NOTE_MIN) + NOTE_MIN) * NOTE_STEP + NOTE_BASE);
+            freq = exp2f(/*(int)*/ (usds_get_normalized(USDS_RIGHT) * (NOTE_MAX - NOTE_MIN) + NOTE_MIN) * NOTE_STEP + NOTE_BASE);
             audio_set_tone(freq);
             gui_set_freq(freq);
         }

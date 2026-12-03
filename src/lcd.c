@@ -761,6 +761,7 @@ void lcd_deinit() {
 
 void lcd_plot_buf(uint16_t x, uint16_t y, uint16_t w, uint16_t h,
         uint16_t *buf) {
+    // printf("DEBUG: Fill rect: x=%u, y=%u, w=%u, h=%u\n", x, y, w, h);
     lcd_addr_set(x, y, (x + w - 1), (y + h - 1));
     lcd_send_cmd(LCD_CMD_RAMWR);
     lcd_send_data16(w*h, buf);
@@ -791,6 +792,8 @@ inline void lcd_plot_fill_buf(uint16_t *buf) {
 
 void lcd_plot_fill_rect(uint16_t x, uint16_t y, uint16_t w, uint16_t h,
         lcd_color_t rgb) {
+    if(w == 0) w = 1;
+    if(h == 0) h = 1;
     size_t area = w * h;
     uint16_t buf[area];
     for(size_t i = 0; i < area; i++) buf[i] = rgb;
